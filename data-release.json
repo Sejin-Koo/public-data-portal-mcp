@@ -49,7 +49,7 @@
   "data/hff/hff-2025.json.gz": {"repo":"Sejin-Koo/public-data-portal-mcp","tag":"data","asset":"hff__hff-2025.json.gz","sha256":"48522c1412dbbcbd5d6c321797c8da26b2449aa4b107f426edccfcfe057f671a","size":727303},
   "data/hff/hff-2026.json.gz": {"repo":"Sejin-Koo/public-data-portal-mcp","tag":"data","asset":"hff__hff-2026.json.gz","sha256":"6ca871913b4ca558dfa89c3d3ba90dce30612751e9e73ace5ed1c04172e6e8b0","size":661064},
   "data/hff/manifest.json": {"repo":"Sejin-Koo/public-data-portal-mcp","tag":"data","asset":"hff__manifest.json","sha256":"0860154c77b7fcbbb7a83ec8860fba40396653233d055b029c4bfbc5091b8828","size":430},
-  "data/kiscon_bizno_index.json.gz": {"repo":"Sejin-Koo/public-data-portal-mcp","tag":"data","asset":"kiscon_bizno_index.json.gz","sha256":"f7c80f0be41b2f7739f05c3920e724bc3f13251e7d162b106d7e307c839013e5","size":3913898},
+  "data/kiscon_bizno_index.json.gz": {"repo":"Sejin-Koo/public-data-portal-mcp","tag":"data","asset":"kiscon_bizno_index.json.gz","sha256":"1e79726fd1df46bb28c86374fad63b96c55ad723cb4d90d9d207b7b817aaf883","size":3924753},
   "data/scsbid/cnstwk-202412.json.gz": {"repo":"Sejin-Koo/public-data-portal-mcp","tag":"data","asset":"scsbid__cnstwk-202412.json.gz","sha256":"90bcfb7ea5e1bf1e88dbec662b13beb83268e814a3fe3fba88093208efd79308","size":1387240},
   "data/scsbid/cnstwk-202501.json.gz": {"repo":"Sejin-Koo/public-data-portal-mcp","tag":"data","asset":"scsbid__cnstwk-202501.json.gz","sha256":"71f4e61d6786425447e0003b1b0c8752859d08f1ddef4aca6b0293f0ef5a9508","size":490525},
   "data/scsbid/cnstwk-202502.json.gz": {"repo":"Sejin-Koo/public-data-portal-mcp","tag":"data","asset":"scsbid__cnstwk-202502.json.gz","sha256":"702e49fe2238429d83849adfe65b3df03b9b5e74083dbccfcef8f2b39c3c092c","size":1068501},
