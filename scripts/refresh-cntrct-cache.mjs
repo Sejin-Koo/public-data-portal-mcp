@@ -48,8 +48,11 @@ const OPS = {
 const PAGE = 999;
 // 보관 = 이번 달 + 직전 24개월(사용자 결정 2026-11-25, 낙찰 수집본과 같다).
 const RETAIN_MONTHS = 25;
+// 저장 형식 판. 2: 공사 계약명(cnstwkNm)을 함께 저장(2026-12-02). 그 전 판으로 받은 공사 날은 '채우기'처럼 다시 받는다.
+const SCHEMA = 2;
+const needsRefill = (d, t) => !manifest.days[d]?.[t] || (t === "공사" && (manifest.days[d][t].v || 1) < SCHEMA);
 const KEEP_FIELDS = [
-  "untyCntrctNo", "bsnsDivNm", "dcsnCntrctNo", "cntrctRefNo", "cntrctNm", "ntceNo", "cmmnCntrctYn",
+  "untyCntrctNo", "bsnsDivNm", "dcsnCntrctNo", "cntrctRefNo", "cntrctNm", "cnstwkNm", "ntceNo", "cmmnCntrctYn",
   "lngtrmCtnuDivNm", "cntrctCnclsDate", "cntrctPrd", "totCntrctAmt", "thtmCntrctAmt", "cntrctCnclsMthdNm",
   "cntrctInsttNm", "dminsttList", "corpList", "cntrctDtlInfoUrl", "rgstDt",
 ];
@@ -212,7 +215,7 @@ async function fetchDay(type, day) {
   mo.rows = mo.rows.filter((r) => !(r._d === day && r._t === type)).concat(joint);
   dirty.add(ym(day));
   manifest.days[day] ||= {};
-  manifest.days[day][type] = { total, joint: joint.length, at: new Date().toISOString() };
+  manifest.days[day][type] = { total, joint: joint.length, at: new Date().toISOString(), v: SCHEMA };
   return { ok: true, total, joint: joint.length };
 }
 
@@ -230,7 +233,7 @@ if (FROM) {
 } else {
   for (let i = 0; i <= RECENT; i++) for (const t of TYPES) push(dayAdd(TODAY, -i), t, "최근");
   if (BUDGET > 0) for (let d = dayAdd(TODAY, -(RECENT + 1)); d >= FIRST_DAY; d = dayAdd(d, -1))
-    for (const t of TYPES) if (!manifest.days[d]?.[t]) push(d, t, "채우기");
+    for (const t of TYPES) if (needsRefill(d, t)) push(d, t, "채우기");
 }
 
 // ── 실행 ────────────────────────────────────────────────────────────────────
