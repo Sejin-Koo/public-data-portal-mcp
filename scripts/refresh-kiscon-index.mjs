@@ -304,6 +304,8 @@ async function main() {
     process.exit(2);
   }
 
+  if (failed.length) writeFileSync(".collect-partial", `키스콘 ${failed.join(", ")}`); // 받은 것은 저장하고, 워크플로가 실패로 끝내 다음 평일에 다시 받는다
+
   const after = Object.keys(index).length;
   const payload = {
     schema: 1,

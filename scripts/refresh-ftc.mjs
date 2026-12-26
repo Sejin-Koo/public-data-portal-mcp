@@ -81,4 +81,5 @@ for (let y = thisYear - 3; y <= thisYear; y++) {
 }
 fs.writeFileSync(manifestPath, JSON.stringify(manifest, null, 1));
 console.log(`완료: ${wrote}개 파일, 실패 ${failed}`);
+if (failed && wrote) fs.writeFileSync(".collect-partial", `가맹정보 파일 ${failed}개`); // 받은 것은 저장하고, 워크플로가 실패로 끝내 다음 평일에 다시 받는다
 if (!wrote) process.exit(1);

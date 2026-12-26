@@ -4,16 +4,32 @@ name: Refresh corp_name_index
 # 이 선언이 없으면 push가 exit code 128로 실패한다(dart-mcp에서 실측).
 permissions:
   contents: write
+  actions: read
 
 on:
   schedule:
-    # 매주 월요일 03:00 KST (= 일요일 18:00 UTC)
+    # 평일 03:00 KST에 확인 — 월요일에 수집, 실패하면 화~금에 다시
     # DART 신규 등록은 하루 수십 건 수준이라 일 단위까지는 불필요하다.
-    - cron: "0 18 * * 0"
+    - cron: "0 18 * * 0-4"
   workflow_dispatch: {}
 
 jobs:
+  gate:
+    runs-on: ubuntu-latest
+    outputs:
+      go: ${{ steps.g.outputs.go }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          sparse-checkout: scripts
+      - id: g
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: node scripts/schedule-gate.mjs weekly
+
   refresh:
+    needs: gate
+    if: needs.gate.outputs.go == 'true'
     runs-on: ubuntu-latest
     steps:
       - name: Checkout

@@ -555,4 +555,5 @@ console.log(`원천 호출 수: ${JSON.stringify(callCount)}`);
 console.log(`data/scsbid 합계: ${(bytes / 1024 / 1024).toFixed(2)} MB`);
 if (rateLimited) console.log("::warning::요청한도(429)에 걸려 일부를 받지 못했습니다. 받은 창만 저장했습니다.");
 if (failures.length) console.log(`::warning::실패한 창 ${failures.length}개 — 기존 파일을 그대로 두었습니다: ${failures.join(" / ")}`);
+if (failures.length && written.length) writeFileSync(".collect-partial", `낙찰 창 ${failures.length}개`); // 받은 창은 저장하고, 워크플로가 실패로 끝내 다음 평일에 다시 받는다
 if (failures.length && !written.length) process.exit(1);

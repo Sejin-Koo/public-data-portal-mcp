@@ -65,8 +65,9 @@ const argVal = (name, dflt) => {
 };
 const kstNow = () => new Date(Date.now() + 9 * 3600 * 1000);
 const NOW = kstNow();
-const SUNDAY = NOW.getUTCDay() === 0;
-const RECENT = Number(argVal("--recent", SUNDAY ? 60 : 7));
+// 60일 재수신은 월요일(수집은 월~금에만 돈다 — 2026-12-26 사용자 결정, 그 전에는 일요일)
+const MONDAY = NOW.getUTCDay() === 1;
+const RECENT = Number(argVal("--recent", MONDAY ? 60 : 7));
 // 빈 날 채우기에 쓸 호출 수 — 업무구분마다 따로 센다(일일 한도가 업무구분(오퍼레이션)별 1,000회라서).
 // 첫 실행(2026-11-25)에서 합계로 셌더니 하루 1회면 되는 외자가 예산을 다 써 용역·공사는 24일만 채웠다.
 // 같은 키를 실시간 조회 도구(get_narajangteo_contract 공고번호 조회 등)도 쓰므로, 수집이 하루 한도를 다 쓰면

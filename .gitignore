@@ -13,3 +13,5 @@ public/
 data/ftc/
 data/cntrct/
 data/vehicle/
+# 일부 실패 표시(워크플로가 읽고 실패로 끝낸다 — 다음 평일 재시도)
+.collect-partial

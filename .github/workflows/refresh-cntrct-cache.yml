@@ -1,20 +1,21 @@
 name: Refresh cntrct cache
 
 # 나라장터 계약정보 중 공동계약(컨소시엄)만 하루 단위로 모은 수집본(data/cntrct/, 릴리스 첨부) 갱신.
-# 매일 최근 7일(일요일 60일)을 다시 받고 — 계약 등록이 체결 뒤 늦게 올라오는 건이 있어서(7일 안 95%, 60일 안 99.6%) —
+# 평일마다 최근 7일(월요일 60일)을 다시 받고 — 계약 등록이 체결 뒤 늦게 올라오는 건이 있어서(7일 안 95%, 60일 안 99.6%) —
 # 보관 기간(이번 달 + 24개월) 중 빈 날을 최신부터 호출 예산 안에서 채운다. 일일 한도(업무구분별)에 걸리면
 # 받은 데까지 저장하고 다음 날 이어 간다.
 permissions:
   contents: write
+  actions: read
 
 on:
   schedule:
-    # 매일 05:23 KST (= 20:23 UTC 전날)
-    - cron: "23 20 * * *"
+    # 평일 05:23 KST (= 전날 20:23 UTC)
+    - cron: "23 20 * * 0-4"
   workflow_dispatch:
     inputs:
       recent:
-        description: "다시 받을 최근 일수 (기본: 평일 7, 일요일 60)"
+        description: "다시 받을 최근 일수 (기본: 화~금 7, 월요일 60)"
         default: ""
       budget:
         description: "빈 날 채우기에 쓸 호출 수 (업무구분마다)"
@@ -25,7 +26,22 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  gate:
+    runs-on: ubuntu-latest
+    outputs:
+      go: ${{ steps.g.outputs.go }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          sparse-checkout: scripts
+      - id: g
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: node scripts/schedule-gate.mjs daily
+
   refresh:
+    needs: gate
+    if: needs.gate.outputs.go == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 300
     steps:
