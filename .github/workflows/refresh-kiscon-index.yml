@@ -4,14 +4,15 @@ name: Refresh kiscon_bizno_index
 # 이 선언이 없으면 push가 exit code 128로 실패한다.
 permissions:
   contents: write
+  actions: read
 
 on:
   schedule:
-    # 매월 2일 05:00 KST (= 1일 20:00 UTC).
+    # 평일 05:00 KST에 확인 — 매월 2일(주말이면 다음 평일) 수집, 실패하면 다음 평일에 다시.
     # 키스콘 공시는 매일 갱신되므로 특정 날짜를 기다릴 이유가 없다. 월초로 잡아
     # "지난달분이 모두 들어온 뒤"에 돌게 한다. GitHub Actions cron은 L(말일) 같은
     # 확장 문법을 지원하지 않으므로 날짜를 못박는다.
-    - cron: "0 20 1 * *"
+    - cron: "0 20 * * 0-4"
   workflow_dispatch:
     inputs:
       mode:
@@ -24,7 +25,22 @@ on:
         default: "2"
 
 jobs:
+  gate:
+    runs-on: ubuntu-latest
+    outputs:
+      go: ${{ steps.g.outputs.go }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          sparse-checkout: scripts
+      - id: g
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: node scripts/schedule-gate.mjs monthly:2
+
   refresh:
+    needs: gate
+    if: needs.gate.outputs.go == 'true'
     runs-on: ubuntu-latest
     # 백필은 70만 행·70여 페이지라 20분을 넘길 수 있다. 기본 6시간 상한은 그대로 두되
     # 무한정 매달리지 않도록 넉넉한 상한만 건다.
@@ -64,3 +80,7 @@ jobs:
         run: |
           CNT=$(node -e "const{gunzipSync}=require('zlib'),fs=require('fs');console.log(JSON.parse(gunzipSync(fs.readFileSync('data/kiscon_bizno_index.json.gz')).toString('utf-8')).count)")
           scripts/commit-data-release.sh "chore: 키스콘 사업자번호 색인 자동 갱신 (수록 ${CNT}개사, 릴리스 첨부)" data/kiscon_bizno_index.json.gz
+
+      - name: 일부 실패면 실패로 끝냄(다음 평일에 다시 시도)
+        run: |
+          if [ -f .collect-partial ]; then echo "::error::일부 수집 실패 — 받은 것은 저장했고 다음 평일에 다시 시도합니다: $(cat .collect-partial)"; exit 1; fi

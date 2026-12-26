@@ -4,12 +4,13 @@ name: Refresh scsbid cache
 # 공고정보·참가가능지역 원본은 저장소가 아니라 Actions 캐시(.cache/scsbid)에만 둔다.
 permissions:
   contents: write
+  actions: read
 
 on:
   schedule:
-    # 매월 2일·16일 04:17 KST (= 1일·15일 19:17 UTC). 최근 3개 창을 다시 받는다
+    # 평일 04:17 KST에 확인 — 매월 2일·16일(주말이면 다음 평일) 수집, 실패하면 다음 평일에 다시. 최근 3개 창을 다시 받는다
     # (개찰→낙찰 등록 지연이 최대 수십 일이라 지난달·지지난달 창도 늘어난다).
-    - cron: "17 19 1,15 * *"
+    - cron: "17 19 * * 0-4"
   workflow_dispatch:
     inputs:
       mode:
@@ -32,7 +33,22 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  gate:
+    runs-on: ubuntu-latest
+    outputs:
+      go: ${{ steps.g.outputs.go }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          sparse-checkout: scripts
+      - id: g
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: node scripts/schedule-gate.mjs monthly:2,16
+
   refresh:
+    needs: gate
+    if: needs.gate.outputs.go == 'true'
     runs-on: ubuntu-latest
     # 백필은 원천 호출이 1,500회 안팎이라 1시간을 넘길 수 있다.
     timeout-minutes: 300
@@ -84,3 +100,7 @@ jobs:
         run: |
           SZ=$(du -sk data/scsbid | cut -f1)
           scripts/commit-data-release.sh "chore: 나라장터 낙찰 수집본 자동 갱신 (data/scsbid ${SZ}KB, 릴리스 첨부)" prune:data/scsbid/ data/scsbid/*
+
+      - name: 일부 실패면 실패로 끝냄(다음 평일에 다시 시도)
+        run: |
+          if [ -f .collect-partial ]; then echo "::error::일부 수집 실패 — 받은 것은 저장했고 다음 평일에 다시 시도합니다: $(cat .collect-partial)"; exit 1; fi

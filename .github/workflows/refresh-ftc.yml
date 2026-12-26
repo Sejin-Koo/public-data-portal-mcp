@@ -4,15 +4,31 @@ name: Refresh FTC franchise registry (가맹본부·브랜드 전량)
 # 데이터는 릴리스 'data' 첨부파일(data/ftc/*)에 두고 저장소에는 data-release.json만 커밋한다.
 permissions:
   contents: write
+  actions: read
 
 on:
   schedule:
-    # 매월 4일 05:41 KST (= 3일 20:41 UTC)
-    - cron: "41 20 3 * *"
+    # 평일 05:41 KST에 확인 — 매월 4일(주말이면 다음 평일) 수집, 실패하면 다음 평일에 다시
+    - cron: "41 20 * * 0-4"
   workflow_dispatch: {}
 
 jobs:
+  gate:
+    runs-on: ubuntu-latest
+    outputs:
+      go: ${{ steps.g.outputs.go }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          sparse-checkout: scripts
+      - id: g
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: node scripts/schedule-gate.mjs monthly:4
+
   refresh:
+    needs: gate
+    if: needs.gate.outputs.go == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 60
     steps:
@@ -31,3 +47,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           scripts/commit-data-release.sh "chore: 공정위 가맹본부·브랜드 전량 갱신(릴리스 첨부)" data/ftc/*
+
+      - name: 일부 실패면 실패로 끝냄(다음 평일에 다시 시도)
+        run: |
+          if [ -f .collect-partial ]; then echo "::error::일부 수집 실패 — 받은 것은 저장했고 다음 평일에 다시 시도합니다: $(cat .collect-partial)"; exit 1; fi
