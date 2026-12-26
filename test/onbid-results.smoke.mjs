@@ -16,7 +16,7 @@ globalThis.fetch = async (u) => {
   return new Response(JSON.stringify({ header: { resultCode: "00", resultMsg: "OK" }, body: { totalCount: rows.length, items: { item: rows } } }), { status: 200, headers: { "content-type": "application/json" } });
 };
 process.env.DATA_GO_KR_KEY ||= "x"; process.env.DATA_GO_KR_SERVICE_KEY ||= "x";
-const { searchOnbidBidResults: S, missingWins } = await import("../lib/onbid_notice_client.js");
+const { searchOnbidBidResults: S, searchOnbidNotices: N, missingWins } = await import("../lib/onbid_notice_client.js");
 let pass = 0, fail = 0; const ok = (c, m) => { c ? pass++ : fail++; console.log((c ? "  OK  " : "  NG  ") + m); };
 const d = await S({ opbdFrom: "20261022", opbdTo: "20261022", prptDivCd: "0007" });
 const get = (n) => (d.공고 || []).find((g) => g.공고관리번호 === n) || {};
@@ -28,4 +28,6 @@ ok(e.공고.length === 1 && !e.다른유형으로분류된회차, "압류재산�
 const o = await S({ pbancMngNo: "OLD" });
 ok(o.원천결손의심?.개찰일 === "2026-07-09" && o.원천결손의심.유찰행 === 25, "낙찰 없는 앞쪽 개찰일을 알림");
 ok(missingWins(Array.from({ length: 5 }, () => ({ 개찰일시: "2026-12-24 11:00", 상태: "유찰" }))) === null, "행이 적으면 알리지 않음");
+const n = await N({ opbdFrom: "20261022", opbdTo: "20261022", prptDivCd: "0007" });
+ok(n.공고.length === 3 && n.공고.filter((g) => g.회차[0].원천유형분류 === "동산").length === 2 && n.upstream호출수 === 3, "공고 목록도 동산으로 분류된 회차를 합침");
 console.log(`통과 ${pass} / 실패 ${fail}`); process.exit(fail ? 1 : 0);
