@@ -10,9 +10,13 @@ const DTL = {
   OLD: [{ pbctNo: 1, cltrBidRsltClgList: Array.from({ length: 25 }, (_, i) => item("o" + i, "토지", "부동산", "유찰", "202607091100")) },
         { pbctNo: 2, cltrBidRsltClgList: [item("p1", "토지", "부동산", "낙찰", "202610011100", 80)] }],
 };
+const won = (no, dt) => ({ cltrMngNo: no, pbctNsq: "1", pbctStatNm: "낙찰", cltrBidEndDt: dt, cltrUsgLclsCtgrNm: "부동산", apslEvlAmt: 100, lowstBidPrcIndctCont: 80 });
+const CLTR = { B: [won("b1", "202610211700"), won("b9", "202610211700")], Q: [won("q1", "202610211700")] };
 globalThis.fetch = async (u) => {
+  if (new URL(String(u)).searchParams.get("pbancMngNo") === "Q" && String(u).includes("RsltDtl"))
+    return new Response(JSON.stringify({ header: { resultCode: "22", resultMsg: "LIMITED_NUMBER_OF_SERVICE_REQUESTS_EXCEEDS_ERROR" } }), { status: 200, headers: { "content-type": "application/json" } });
   const q = new URL(String(u)).searchParams;
-  const rows = String(u).includes("RsltDtl") ? DTL[q.get("pbancMngNo")] || [] : LIST[q.get("cltrTypeCd")] || [];
+  const rows = String(u).includes("PbancCltrInf") ? CLTR[q.get("pbancMngNo")] || [] : String(u).includes("RsltDtl") ? DTL[q.get("pbancMngNo")] || [] : LIST[q.get("cltrTypeCd")] || [];
   return new Response(JSON.stringify({ header: { resultCode: "00", resultMsg: "OK" }, body: { totalCount: rows.length, items: { item: rows } } }), { status: 200, headers: { "content-type": "application/json" } });
 };
 process.env.DATA_GO_KR_KEY ||= "x"; process.env.DATA_GO_KR_SERVICE_KEY ||= "x";
@@ -30,4 +34,11 @@ ok(o.원천결손의심?.개찰일 === "2026-07-09" && o.원천결손의심.유�
 ok(missingWins(Array.from({ length: 5 }, () => ({ 개찰일시: "2026-12-24 11:00", 상태: "유찰" }))) === null, "행이 적으면 알리지 않음");
 const n = await N({ opbdFrom: "20261022", opbdTo: "20261022", prptDivCd: "0007" });
 ok(n.공고.length === 3 && n.공고.filter((g) => g.회차[0].원천유형분류 === "동산").length === 2 && n.upstream호출수 === 3, "공고 목록도 동산으로 분류된 회차를 합침");
+DTL.B[0].cltrBidRsltClgList[0].pbctNsq = "1";
+const b = await S({ pbancMngNo: "B" });
+ok(b.결과에없는낙찰?.건수 === 1 && b.결과에없는낙찰.물건[0].물건관리번호_cltrMngNo === "b9" && b.집계.낙찰건수 === 1, "공고 물건정보에만 있는 낙찰을 알림");
+const b2 = await S({ pbancMngNo: "B", opbdFrom: "20261101" });
+ok(!b2.결과에없는낙찰, "조회구간 밖의 낙찰은 알리지 않음");
+const z = await S({ pbancMngNo: "Q" });
+ok(z.ok === false && z.공고상세의_낙찰물건?.length === 1, "결과상세가 막혀도 낙찰 물건 목록은 줌");
 console.log(`통과 ${pass} / 실패 ${fail}`); process.exit(fail ? 1 : 0);
