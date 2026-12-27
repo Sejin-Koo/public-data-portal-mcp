@@ -41,7 +41,9 @@ const __dirname = dirname(fileURLToPath(import.meta.url));
 const OUT = join(__dirname, "..", "data", "kiscon_bizno_index.json.gz");
 
 const BASE = "https://apis.data.go.kr/1613000/ConAdminInfoSvc1";
-const MAX_ROWS = 10000;
+// ★ 원천의 한 쪽 상한이 10,000행에서 1,000행으로 줄었다(2026-12-27 실측, 오류 없이 1,000행만 준다).
+//   쪽수는 요청값이 아니라 첫 쪽에 실제로 온 행 수로 계산한다.
+const MAX_ROWS = 1000;
 const PAGE_CONCURRENCY = 6;
 const UA =
   "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0 Safari/537.36";
@@ -192,7 +194,8 @@ async function harvest(spec, sDate, eDate, index, stats) {
   const params = { sDate, eDate, numOfRows: MAX_ROWS };
   const first = await callKiscon(spec.op, { ...params, pageNo: 1 });
   const total = first.totalCount;
-  const pages = Math.max(1, Math.ceil(total / MAX_ROWS));
+  const pageRows = first.items.length || MAX_ROWS;
+  const pages = Math.max(1, Math.ceil(total / pageRows));
   console.log(`  ${spec.label}(${spec.op}): ${total.toLocaleString()}행 / ${pages}페이지`);
 
   const absorb = (items) => {
@@ -210,17 +213,20 @@ async function harvest(spec, sDate, eDate, index, stats) {
   };
 
   absorb(first.items);
+  let got_rows = first.items.length;
 
   const rest = [];
   for (let p = 2; p <= pages; p++) rest.push(p);
   for (let i = 0; i < rest.length; i += PAGE_CONCURRENCY) {
     const batch = rest.slice(i, i + PAGE_CONCURRENCY);
     const got = await Promise.all(batch.map((p) => callKiscon(spec.op, { ...params, pageNo: p })));
-    for (const g of got) absorb(g.items);
+    for (const g of got) { absorb(g.items); got_rows += g.items.length; }
     console.log(
       `    p${batch[0]}~p${batch[batch.length - 1]} 완료 — 누적 고유 ${Object.keys(index).length.toLocaleString()}`
     );
   }
+  // 다 받지 못했으면 실패로 올린다(받은 것은 저장되고 다음 평일에 다시 받는다).
+  if (got_rows < total) throw new Error(`전체 ${total}행 중 ${got_rows}행만 받음`);
   return total;
 }
 
