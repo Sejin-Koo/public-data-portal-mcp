@@ -19,6 +19,13 @@ await Promise.all([
   run("온비드 상세", () => m.getOnbidRealEstateDetail({ cltrMngNo: "1", pbctCdtnNo: "1" })),
   run("온비드 목록(행정동 재시도)", () => m.searchOnbidRealEstate({ eupmyeondong: "교문2동" })),
 ]);
+// 원천 이름 — 온비드는 온비드, 식약처는 식약처로 안내(2026-12-28)
+{
+  const r1 = await m.searchOnbidRealEstate({ sido: "서울특별시", limit: 3 });
+  ok(/온비드/.test(r1.resultMsg) && !/식약처|제품명/.test(r1.resultMsg), "온비드 시간 한도 안내의 원천 이름 " + String(r1.resultMsg).slice(0, 120));
+  const r2 = await m.searchDrugEasyInfo({ itemName: "타이레놀" });
+  ok(/식약처/.test(r2.resultMsg) && !/온비드/.test(r2.resultMsg), "식약처 시간 한도 안내의 원천 이름 " + String(r2.resultMsg).slice(0, 120));
+}
 // 정상 응답은 그대로
 globalThis.fetch = async () => new Response(JSON.stringify({ header: { resultCode: "00", resultMsg: "NORMAL SERVICE." }, body: { totalCount: 1, pageNo: 1, numOfRows: 10, items: [{ ITEM_NAME: "가" }] } }), { status: 200 });
 const r = await m.searchPillIdentification({ itemName: "가" });
