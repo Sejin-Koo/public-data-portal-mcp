@@ -1,5 +1,4 @@
 {"tag": "data", "note": "데이터는 릴리스 첨부파일에 있다. scripts/release-data.mjs 참조", "files": {
-  "data/cntrct/202412.json.gz": {"repo":"Sejin-Koo/public-data-portal-mcp","tag":"data","asset":"cntrct__202412.json.gz","sha256":"54fdc3451f4878667865a48650c308b92af8274132c6440da03d38f45d85227a","size":1859055},
   "data/cntrct/202501.json.gz": {"repo":"Sejin-Koo/public-data-portal-mcp","tag":"data","asset":"cntrct__202501.json.gz","sha256":"706f46b09f69106007b6255e30aea981b7516b227b588bc74f9725908bd9e4fe","size":632167},
   "data/cntrct/202502.json.gz": {"repo":"Sejin-Koo/public-data-portal-mcp","tag":"data","asset":"cntrct__202502.json.gz","sha256":"ce6ed09b8d829c3b4774f3af2ae8ed0530255cf2450e68b828cadfd133fa11ae","size":991466},
   "data/cntrct/202503.json.gz": {"repo":"Sejin-Koo/public-data-portal-mcp","tag":"data","asset":"cntrct__202503.json.gz","sha256":"d09e95c73ffa47283afb799b87bdc68bd2c6c2d733c6484f94a465b1e6fd21d4","size":1061797},
@@ -23,8 +22,9 @@
   "data/cntrct/202609.json.gz": {"repo":"Sejin-Koo/public-data-portal-mcp","tag":"data","asset":"cntrct__202609.json.gz","sha256":"5f814bc3a3ba0ac3802c829ba1e1425024269f440b6659886d6104546eb3ee4d","size":705444},
   "data/cntrct/202610.json.gz": {"repo":"Sejin-Koo/public-data-portal-mcp","tag":"data","asset":"cntrct__202610.json.gz","sha256":"b0119879b25a23403df998b3977048301faafcf4d01067c490b8ce7db52dba24","size":696616},
   "data/cntrct/202611.json.gz": {"repo":"Sejin-Koo/public-data-portal-mcp","tag":"data","asset":"cntrct__202611.json.gz","sha256":"19bb0fb7cc82fad10fb3cf569f097d70382587f8bfd850d9bd5d6984607050b8","size":825365},
-  "data/cntrct/202612.json.gz": {"repo":"Sejin-Koo/public-data-portal-mcp","tag":"data","asset":"cntrct__202612.json.gz","sha256":"1af116173c0a12175465aba8db0ce691fdea1cda42a160e4240ab174faf7faa3","size":1683927},
-  "data/cntrct/manifest.json": {"repo":"Sejin-Koo/public-data-portal-mcp","tag":"data","asset":"cntrct__manifest.json","sha256":"d5acc595c3a3ec5a37b860177b14002c3a374efcb7ddfc894fad063bbd9fd3d7","size":214917},
+  "data/cntrct/202612.json.gz": {"repo":"Sejin-Koo/public-data-portal-mcp","tag":"data","asset":"cntrct__202612.json.gz","sha256":"dd5cab4c051c1afbbfacc7e0b56f1934c4bfc95290b252f44a55e3190fb161d5","size":1762863},
+  "data/cntrct/202701.json.gz": {"repo":"Sejin-Koo/public-data-portal-mcp","tag":"data","asset":"cntrct__202701.json.gz","sha256":"34cdaa1178cd3aaf9f426ec5a72e950acea04e75d7dffd151475b39a489f9b92","size":16286},
+  "data/cntrct/manifest.json": {"repo":"Sejin-Koo/public-data-portal-mcp","tag":"data","asset":"cntrct__manifest.json","sha256":"f7641aa350afeb7a58979ec527b6b884e8dda14d1987435955baf9c0c0a8b2ab","size":206477},
   "data/corp_name_index.json.gz": {"repo":"Sejin-Koo/public-data-portal-mcp","tag":"data","asset":"corp_name_index.json.gz","sha256":"19776af60c06966bb8833fcef074b3e2bc838efedd9c98145edf8186fd077f5f","size":1789789},
   "data/ftc/brand-2023.json.gz": {"repo":"Sejin-Koo/public-data-portal-mcp","tag":"data","asset":"ftc__brand-2023.json.gz","sha256":"8cbd79fff78ef68af15d4386a235bda580c86e5bba28d0b7db932b2cf22a446a","size":646099},
   "data/ftc/brand-2024.json.gz": {"repo":"Sejin-Koo/public-data-portal-mcp","tag":"data","asset":"ftc__brand-2024.json.gz","sha256":"5f64d4dfb22db349e2e7814791ca27d1ba3e039282a65d91910881aab2a5f358","size":713673},
