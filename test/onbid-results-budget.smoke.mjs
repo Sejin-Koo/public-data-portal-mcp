@@ -10,10 +10,10 @@ globalThis.fetch = async (u, o) => {
   const s = String(u), q = new URL(s).searchParams;
   if (mode === "all") return hang(o);
   // 본 목록(부동산)은 바로 주고, 다른 유형 회차·결과상세는 응답하지 않음
-  if (s.includes("RsltList") && q.get("cltrTypeCd") === "0001") return json([row("A", 1), row("B", 1)]);
+  if ((s.includes("RsltList") || s.includes("PbancList")) && q.get("cltrTypeCd") === "0001") return json([row("A", 1), row("B", 1)]);
   return hang(o);
 };
-const { searchOnbidBidResults: S } = await import("../lib/onbid_notice_client.js");
+const { searchOnbidBidResults: S, searchOnbidNotices: N, getOnbidNoticeDetail: G } = await import("../lib/onbid_notice_client.js");
 let t0 = Date.now();
 const a = await S({ limit: 3, maxPages: 1 });
 let ms = Date.now() - t0;
@@ -29,4 +29,13 @@ t0 = Date.now();
 const c = await S({ pbancMngNo: "A" });
 ms = Date.now() - t0;
 ok(ms < 7500, `공고 하나 조회도 예산 안: ${ms}ms`);
+t0 = Date.now();
+const n = await N({ limit: 3, maxPages: 1, prptDivCd: "0007" });
+ms = Date.now() - t0;
+ok(ms < 7500 && n.ok !== false && /시간상한/.test(JSON.stringify(n.다른유형으로분류된회차 || {})), `공고 목록도 예산 안: ${ms}ms`);
+mode = "all";
+t0 = Date.now();
+const g = await G({ pbancMngNo: "A", sections: ["공고", "입찰", "물건"] });
+ms = Date.now() - t0;
+ok(ms < 7500, `공고 상세도 예산 안: ${ms}ms`);
 console.log(`통과 ${pass} / 실패 ${fail}`); process.exit(fail ? 1 : 0);
